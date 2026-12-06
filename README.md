@@ -5,9 +5,9 @@
 # Saturday 5 December 2026: The World in One Day
 
 An illustrated front page summing up 5 December 2026 world news in one
-image: **34 dated, sourced stories from 6 continents, 13 drawn scenes**,
-a world map strip and a wire column. Every story was first reported on
-5 December 2026, the day this bounty covers.
+image: **37 dated, sourced stories from 6 continents, 13 drawn scenes**,
+a world map strip, a UTC timeline and a date check. Every story was first
+reported on 5 December 2026, the day this bounty covers.
 
 `main.py` (Python stdlib only, no network) draws the 1024x1024 poster
 and writes it to `/output/entry.png`. It runs twice with identical bytes.

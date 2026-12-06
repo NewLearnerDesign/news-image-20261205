@@ -80,6 +80,8 @@ GLYPHS = {
     '?': ("01110", "10001", "00001", "00110", "00100", "00000", "00100"),
     '!': ("00100", "00100", "00100", "00100", "00100", "00000", "00100"),
     '=': ("00000", "00000", "11111", "00000", "11111", "00000", "00000"),
+    '[': ("00110", "00100", "00100", "00100", "00100", "00100", "00110"),
+    ']': ("01100", "00100", "00100", "00100", "00100", "00100", "01100"),
     ' ': ("00000", "00000", "00000", "00000", "00000", "00000", "00000"),
 }
 
@@ -359,7 +361,19 @@ STORIES = [
     ("TUNISIA BOAT SINKS, 23 DEAD", "Migrants drown, incl. 4 children", "OFF TUNISIA", "AFP", 11),
     ("NIGERIA REFINERY DEAL SIGNED", "NNPC, Chinese firms rehab refineries", "NIGERIA", "REUTERS", 12),
     ("BLACK FERNS STUN AUSTRALIA", "NZ beat Australia 32-12, Sevens", "CAPE TOWN", "RUGBYPASS", -1),
+    ("CLAYTON SET FOR TEST DEBUT", "Australia name batter for Perth Test", "PERTH, AUSTRALIA", "IANS", -1),
+    ("PALLISTER BREAKS SWIM RECORDS", "Aussie breaks two world records", "BEIJING", "AP", -1),
 ]
+
+# status tag per story: OFFICIAL / CONFIRMED / REPORTED / CLAIM
+STATUS = ["CONFIRMED", "CONFIRMED", "CLAIM", "CONFIRMED", "REPORTED",
+          "OFFICIAL", "OFFICIAL", "REPORTED", "REPORTED", "REPORTED",
+          "REPORTED", "REPORTED", "REPORTED", "CONFIRMED", "REPORTED",
+          "REPORTED", "REPORTED", "REPORTED", "OFFICIAL", "REPORTED",
+          "REPORTED", "REPORTED", "OFFICIAL", "OFFICIAL", "OFFICIAL",
+          "OFFICIAL", "REPORTED", "OFFICIAL", "REPORTED", "REPORTED",
+          "REPORTED", "REPORTED", "CONFIRMED", "OFFICIAL", "REPORTED",
+          "OFFICIAL", "REPORTED"]
 
 
 def render():
@@ -370,17 +384,18 @@ def render():
     p.centre(14, "THE WORLD IN ONE DAY", INK, 4)
     p.centre(48, "SATURDAY 5 DECEMBER 2026", RED, 3)
     p.line(24, 76, W - 24, 76, INK)
-    p.centre(84, "34 DATED, SOURCED STORIES  -  6 CONTINENTS  -  13 PICTURED", INK, 2)
+    p.centre(84, "37 DATED, SOURCED STORIES  -  6 CONTINENTS  -  13 PICTURED", INK, 2)
+    p.centre(102, "UTC 00:00-23:59 FULL DAY  -  DATE CHECK: SAROV 3 DEC EXCLUDED", GREY, 1)
     # lead strip: 3 biggest stories, each with a drawn scene
     lead = STORIES[:3]
     lx, lw = 24, 320
     for i, (head, summ, reg, src, sc) in enumerate(lead):
         x = lx + i * (lw + 8)
-        p.box(x, 108, lw, 168, INK, 2)
-        SCENES[sc](p, x + 2, 110, lw - 4, 84)
-        p.text(x + 8, 200, reg, RED, 1)
-        p.wrap(x + 8, 214, lw - 16, head, INK, 2, 20)
-        p.text(x + 8, 258, summ, GREY, 1)
+        p.box(x, 114, lw, 168, INK, 2)
+        SCENES[sc](p, x + 2, 116, lw - 4, 84)
+        p.text(x + 8, 206, reg + "  [" + STATUS[i] + "]", RED, 1)
+        p.wrap(x + 8, 220, lw - 16, head, INK, 2, 20)
+        p.text(x + 8, 264, summ, GREY, 1)
     # world map strip
     p.box(24, 288, 976, 92, INK, 2)
     p.rect(26, 290, 972, 88, SEA)
@@ -416,7 +431,7 @@ def render():
             scene_wire(p, x + 1, y + 1, gw - 2, 62)
         p.text(x + 6, y + 68, reg, RED, 1)
         p.wrap(x + 6, y + 82, gw - 12, head, INK, 1, 10)
-        p.text(x + 6, y + 112, src + " - 5 DEC", GREY, 1)
+        p.text(x + 6, y + 112, src + " - 5 DEC - " + STATUS[3 + i], GREY, 1)
     # wire columns: remaining 21 stories in 3 columns
     rest = STORIES[13:]
     p.line(24, 676, W - 24, 676, INK)
@@ -425,10 +440,14 @@ def render():
     for ci in range(3):
         x = 24 + ci * (colw + 8)
         y = 712
-        for head, summ, reg, src, sc in rest[ci * 7:(ci + 1) * 7]:
+        for j, (head, summ, reg, src, sc) in enumerate(rest[ci * 8:(ci + 1) * 8]):
             p.text(x, y, head, INK, 1)
             y += 11
-            p.text(x, y, summ + "  [" + src + "]", GREY, 1)
+            tag = "  [" + src + " - " + STATUS[13 + ci * 8 + j] + "]"
+            s2 = summ
+            while p.twidth(s2 + tag, 1) > colw - 16 and len(s2) > 10:
+                s2 = s2[:-1]
+            p.text(x, y, s2 + tag, GREY, 1)
             y += 11
             p.line(x, y, x + colw - 8, y, LIGHT)
             y += 8
@@ -436,6 +455,7 @@ def render():
     p.line(24, 968, W - 24, 968, INK)
     p.text(24, 978, "SOURCES: REUTERS / AP / AFP / BBC / GUARDIAN / BLS / WHO - ALL STORIES 5 DEC 2026", INK, 1)
     p.text(24, 994, "F-16 HORMUZ SHOWN AS CONFLICTING CLAIMS; GAMBIA RESULT NOT YET DECLARED.", GREY, 1)
+    p.text(24, 1010, "DATE CHECK: EVERY STORY FIRST REPORTED 5 DEC 2026 - SAROV 3 DEC EXCLUDED.", GREY, 1)
     return p
 
 
